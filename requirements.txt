@@ -1,0 +1,21 @@
+# NoxHost — Dependencias Python
+# Instale com: pip install -r requirements.txt
+
+# Interface grafica desktop (janela nativa)
+pywebview
+
+# Certificados SSL (sem precisar do OpenSSL instalado no sistema)
+cryptography
+
+# Requisicoes HTTP (diagnosticos, health check, UPnP)
+requests
+
+# UPnP: abertura automatica de porta no roteador
+miniupnpc
+
+# QR Code (para compartilhar URL facilmente)
+qrcode[pil]
+
+# System Tray (minimizar para bandeja do sistema)
+pystray
+Pillow

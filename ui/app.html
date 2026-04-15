@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoxHost</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            nox: {
+              50:  '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c4b5fd',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+              900: '#4c1d95',
+            },
+            dark: {
+              800: '#0f172a',
+              700: '#1e293b',
+              600: '#334155',
+              500: '#475569',
+              400: '#64748b',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+
+
+  <style>
+    * { -webkit-font-smoothing: antialiased; }
+    body { font-family: 'Inter', sans-serif; user-select: none; }
+
+    /* Scrollbar custom */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+    /* Transições suaves */
+    .nav-item { transition: background 0.12s, color 0.12s; }
+    .site-card { transition: box-shadow 0.15s, border-color 0.15s; }
+    .btn-base  { transition: background 0.12s, box-shadow 0.12s; }
+
+    /* Log colors */
+    .log-success { color: #16a34a; font-weight: 500; }
+    .log-error   { color: #dc2626; font-weight: 500; }
+    .log-warning { color: #d97706; }
+    .log-info    { color: #0284c7; font-weight: 500; }
+    .log-default { color: #374151; }
+    .log-text3   { color: #a0aec0; }    /* output verbose de comandos */
+    .log-cyan    { color: #0284c7; font-weight: 500; }
+    .log-yellow  { color: #d97706; }
+    .log-red     { color: #dc2626; font-weight: 500; }
+    .log-green   { color: #16a34a; font-weight: 500; }
+    .log-divider { color: #d1d5db; user-select: none; }
+
+    /* Active nav border */
+    .nav-active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 6px; bottom: 6px;
+      width: 3px;
+      background: #7c3aed;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* Badge pill */
+    .badge { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.02em; }
+
+    /* Fade in */
+    .fade-in { animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* Skeleton */
+    .skeleton { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+      background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+    /* Input focus ring */
+    input:focus, select:focus { outline: none; border-color: #7c3aed !important; box-shadow: 0 0 0 3px rgba(124,58,237,0.12); }
+
+    /* Drag region (apenas titlebar) */
+    #titlebar { -webkit-app-region: drag; }
+    #titlebar button, #titlebar a { -webkit-app-region: no-drag; }
+
+    /* ── DARK MODE ─────────────────────────────────────────── */
+    html.dark body { background: #0f172a; color: #e2e8f0; }
+    html.dark .bg-white  { background: #1e293b !important; }
+    html.dark .bg-gray-50 { background: #0f172a !important; }
+    html.dark .border-gray-200, html.dark .border-gray-100 { border-color: #334155 !important; }
+    html.dark .divide-gray-50 > :not(:first-child) { border-color: #1e293b !important; }
+    html.dark .text-gray-900 { color: #f1f5f9 !important; }
+    html.dark .text-gray-800 { color: #e2e8f0 !important; }
+    html.dark .text-gray-700 { color: #cbd5e1 !important; }
+    html.dark .text-gray-600 { color: #94a3b8 !important; }
+    html.dark .text-gray-500 { color: #64748b !important; }
+    html.dark .text-gray-400 { color: #475569 !important; }
+    html.dark .bg-gray-100 { background: #334155 !important; }
+    html.dark .hover\:bg-gray-50:hover { background: #334155 !important; }
+    html.dark .hover\:bg-gray-100:hover { background: #475569 !important; }
+    html.dark input, html.dark select { background: #0f172a; color: #e2e8f0; border-color: #334155; }
+    html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+    html.dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    html.dark .log-default { color: #94a3b8; }
+    html.dark .log-text3   { color: #64748b; }
+    html.dark .site-card { border-color: #334155 !important; }
+    html.dark .site-card:hover { border-color: #475569 !important; }
+
+    /* ── DRAG & DROP OVERLAY ───────────────────────────────── */
+    #drop-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(124,58,237,0.15);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    #drop-overlay.active { display: flex; }
+    #drop-overlay .drop-border {
+      width: 320px; height: 220px;
+      border: 3px dashed #7c3aed;
+      border-radius: 24px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px;
+      animation: pulseGlow 1.5s ease infinite;
+    }
+    @keyframes pulseGlow {
+      0%,100% { box-shadow: 0 0 0 0 rgba(124,58,237,0.2); }
+      50%     { box-shadow: 0 0 30px 10px rgba(124,58,237,0.15); }
+    }
+  </style>
+</head>
+
+
+<body class="h-screen flex flex-col bg-gray-50 text-gray-900 overflow-hidden">
+
+  <!-- ═══════════════════════════════════════════════════
+       TITLEBAR
+  ════════════════════════════════════════════════════ -->
+  <div id="titlebar" class="flex items-center gap-3 px-5 h-12 bg-white border-b border-gray-200 shrink-0 z-50">
+    <img src="../img/logonoxhost.png" class="h-6 w-6 object-contain" alt="logo" onerror="this.style.display='none'" />
+    <span class="font-semibold text-sm text-gray-800">NoxHost</span>
+    <span class="text-xs text-gray-400 font-normal" id="version-badge">v4.0</span>
+    <div class="ml-auto flex items-center gap-4 text-xs text-gray-400">
+      <span id="ip-local" class="flex items-center gap-1">
+        <i data-lucide="monitor" class="w-3.5 h-3.5"></i> <span>Carregando...</span>
+      </span>
+      <span id="ip-public" class="flex items-center gap-1">
+        <i data-lucide="globe" class="w-3.5 h-3.5"></i> <span>--</span>
+      </span>
+      <!-- Dark Mode Toggle -->
+      <button onclick="toggleDarkMode()" id="btn-dark-mode" title="Modo escuro"
+        class="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
+        <i data-lucide="moon" class="w-4 h-4" id="icon-dark-mode"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       DRAG & DROP OVERLAY
+  ════════════════════════════════════════════════════ -->
+  <div id="drop-overlay">
+    <div class="drop-border">
+      <i data-lucide="folder-plus" class="w-12 h-12 text-nox-500"></i>
+      <p class="text-nox-600 font-semibold text-lg">Solte a pasta aqui</p>
+      <p class="text-nox-400 text-sm">O site sera adicionado automaticamente</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       WIZARD MODAL (primeiro uso)
+  ════════════════════════════════════════════════════ -->
+  <div id="modal-wizard" class="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm items-center justify-center hidden" style="display:none;">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden fade-in">
+      <div class="p-6 text-center border-b border-gray-100">
+        <div class="w-16 h-16 rounded-2xl bg-nox-100 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="server" class="w-8 h-8 text-nox-600"></i>
+        </div>
+        <h2 class="text-xl font-bold text-gray-900">Bem-vindo ao NoxHost!</h2>
+        <p class="text-sm text-gray-400 mt-2">Vamos verificar se seu computador esta pronto.</p>
+      </div>
+      <div class="p-6 space-y-3" id="wizard-checks">
+        <!-- Preenchido pelo JS -->
+      </div>
+      <div class="px-6 pb-6 flex gap-3">
+        <button onclick="closeModal('modal-wizard')"
+          class="btn-base flex-1 py-2.5 rounded-lg border border-gray-200 text-gray-600 text-sm font-medium hover:bg-gray-50">
+          Pular
+        </button>
+        <button onclick="closeModal('modal-wizard'); openAddSiteModal()"
+          class="btn-base flex-1 py-2.5 rounded-lg bg-nox-600 hover:bg-nox-700 text-white text-sm font-medium shadow-sm">
+          Adicionar meu primeiro site
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ═══════════════════════════════════════════════════
+       BODY: SIDEBAR + CONTENT
+  ════════════════════════════════════════════════════ -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- ── Sidebar ─────────────────────────────────────── -->
+    <aside class="w-56 bg-white border-r border-gray-200 flex flex-col shrink-0">
+      <!-- Navigation -->
+      <nav class="flex-1 pt-3 px-2">
+        <div id="nav-servers"  class="nav-item" onclick="navigate('servers')">
+          <button class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 relative">
+            <i data-lucide="server" class="w-4 h-4 shrink-0"></i>
+            Servidores
+          </button>
+        </div>
+        <div id="nav-logs" class="nav-item mt-1" onclick="navigate('logs')">
+          <button class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 relative">
+            <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+            Logs
+            <span id="log-badge" class="ml-auto hidden bg-nox-600 text-white text-xs rounded-full px-1.5 py-0.5 min-w-[18px] text-center">0</span>
+          </button>
+        </div>
+        <div id="nav-settings" class="nav-item mt-1" onclick="navigate('settings')">
+          <button class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 relative">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            Ajustes
+          </button>
+        </div>
+      </nav>
+
+      <!-- Add buttons -->
+      <div class="p-3 border-t border-gray-100 space-y-1.5">
+        <button onclick="openAddSiteModal()"
+          class="btn-base w-full flex items-center justify-center gap-2 bg-nox-600 hover:bg-nox-700 text-white text-sm font-medium py-2 px-3 rounded-lg shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          Novo Site
+        </button>
+        <button onclick="openTemplateModal()"
+          class="btn-base w-full flex items-center justify-center gap-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-sm font-medium py-2 px-3 rounded-lg">
+          <i data-lucide="layout-template" class="w-4 h-4"></i>
+          Novo Projeto
+        </button>
+        <button onclick="openGithubModal()"
+          class="btn-base w-full flex items-center justify-center gap-2 bg-white hover:bg-gray-50 border border-gray-200 text-gray-700 text-sm font-medium py-2 px-3 rounded-lg">
+          <i data-lucide="github" class="w-4 h-4"></i>
+          Clonar GitHub
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Content ──────────────────────────────────────── -->
+    <main class="flex-1 overflow-hidden relative">
+
+      <!-- PAGE: Servidores -->
+      <div id="page-servers" class="h-full flex overflow-hidden">
+        <!-- Site list -->
+        <div class="w-80 bg-gray-50 border-r border-gray-200 flex flex-col shrink-0">
+          <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Sites</span>
+            <span id="site-count" class="text-xs text-gray-400">0 configurado(s)</span>
+          </div>
+          <div id="site-list" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+            <!-- Cards inserted here by JS -->
+          </div>
+        </div>
+
+        <!-- Detail panel -->
+        <div id="detail-panel" class="flex-1 overflow-y-auto">
+          <!-- Empty state -->
+          <div id="empty-state" class="h-full flex flex-col items-center justify-center text-center p-8">
+            <div class="w-20 h-20 rounded-2xl bg-nox-50 flex items-center justify-center mb-6">
+              <i data-lucide="server" class="w-10 h-10 text-nox-400"></i>
+            </div>
+            <h2 class="text-lg font-semibold text-gray-800 mb-2">Nenhum servidor selecionado</h2>
+            <p class="text-sm text-gray-400 mb-6 max-w-xs">Selecione um site na lista ao lado ou adicione um novo para começar.</p>
+            <button onclick="openAddSiteModal()"
+              class="btn-base flex items-center gap-2 bg-nox-600 hover:bg-nox-700 text-white font-medium py-2.5 px-5 rounded-lg text-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Adicionar Primeiro Site
+            </button>
+          </div>
+
+          <!-- Site detail (hidden until selected) -->
+          <div id="site-detail" class="hidden p-6 space-y-5 fade-in">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE: Logs -->
+      <div id="page-logs" class="hidden h-full flex flex-col">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center gap-3 bg-white">
+          <i data-lucide="file-text" class="w-5 h-5 text-nox-600"></i>
+          <h1 class="text-lg font-semibold text-gray-800">Logs de Atividade</h1>
+          <div class="ml-auto flex items-center gap-2">
+            <select id="log-filter-site" onchange="filterLogs()"
+              class="text-xs border border-gray-200 rounded-md px-2 py-1.5 bg-white text-gray-600">
+              <option value="all">Todos os sites</option>
+            </select>
+            <select id="log-filter-level" onchange="filterLogs()"
+              class="text-xs border border-gray-200 rounded-md px-2 py-1.5 bg-white text-gray-600">
+              <option value="all">Todos os niveis</option>
+              <option value="success">Sucesso</option>
+              <option value="error">Erros</option>
+              <option value="warning">Avisos</option>
+              <option value="info">Info</option>
+            </select>
+            <div class="relative">
+              <input id="log-search" type="text" placeholder="Buscar..." oninput="filterLogs()"
+                class="text-xs border border-gray-200 rounded-md px-2.5 py-1.5 w-36 bg-white text-gray-600" />
+            </div>
+            <button onclick="clearLogs()"
+              class="btn-base flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-100 px-3 py-1.5 rounded-md border border-gray-200">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              Limpar
+            </button>
+          </div>
+        </div>
+        <div id="log-panel" class="flex-1 overflow-y-auto font-mono text-xs p-4 bg-gray-50 space-y-0.5">
+          <div class="text-gray-400">Aguardando atividade...</div>
+        </div>
+      </div>
+
+      <!-- PAGE: Settings -->
+      <div id="page-settings" class="hidden h-full overflow-y-auto">
+        <div class="px-6 py-4 border-b border-gray-200 bg-white sticky top-0">
+          <h1 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+            <i data-lucide="settings" class="w-5 h-5 text-nox-600"></i>
+            Ajustes
+          </h1>
+        </div>
+        <div class="p-6 max-w-2xl space-y-6">
+          <!-- About card -->
+          <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100">
+              <h2 class="font-semibold text-gray-800 text-sm">Sobre o NoxHost</h2>
+            </div>
+            <div id="about-rows" class="divide-y divide-gray-50">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+
+          <!-- Shortcuts card -->
+          <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100">
+              <h2 class="font-semibold text-gray-800 text-sm">Atalhos de Teclado</h2>
+            </div>
+            <div class="divide-y divide-gray-50">
+              <div class="px-5 py-3 flex items-center"><kbd class="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono mr-4 w-24">Ctrl + N</kbd><span class="text-sm text-gray-600">Novo site</span></div>
+              <div class="px-5 py-3 flex items-center"><kbd class="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono mr-4 w-24">Ctrl + T</kbd><span class="text-sm text-gray-600">Novo projeto (template)</span></div>
+              <div class="px-5 py-3 flex items-center"><kbd class="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono mr-4 w-24">F5</kbd><span class="text-sm text-gray-600">Iniciar / Parar servidor</span></div>
+              <div class="px-5 py-3 flex items-center"><kbd class="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono mr-4 w-24">F12</kbd><span class="text-sm text-gray-600">Executar diagnóstico</span></div>
+              <div class="px-5 py-3 flex items-center"><kbd class="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono mr-4 w-24">Delete</kbd><span class="text-sm text-gray-600">Remover site selecionado</span></div>
+              <div class="px-5 py-3 flex items-center"><kbd class="text-xs bg-gray-100 px-2 py-0.5 rounded font-mono mr-4 w-24">Ctrl + L</kbd><span class="text-sm text-gray-600">Ir para Logs</span></div>
+            </div>
+          </div>
+
+          <!-- Security card -->
+          <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+              <h2 class="font-semibold text-gray-800 text-sm flex items-center gap-2">
+                <i data-lucide="shield" class="w-4 h-4 text-nox-500"></i> Seguranca
+              </h2>
+              <button onclick="refreshBlockedIps()" class="text-xs text-nox-600 hover:text-nox-700">Atualizar</button>
+            </div>
+            <div class="p-5">
+              <p class="text-xs text-gray-500 mb-3">IPs bloqueados por rate limiting (120 req/s max):</p>
+              <div id="blocked-ips-list" class="space-y-1.5">
+                <p class="text-xs text-gray-300">Nenhum IP bloqueado.</p>
+              </div>
+              <div class="mt-4 flex gap-2">
+                <input id="manual-block-ip" type="text" placeholder="Ex: 192.168.1.100"
+                  class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-xs bg-white" />
+                <button onclick="manualBlockIp()"
+                  class="btn-base text-xs border border-red-200 text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg font-medium">Bloquear</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Folders -->
+          <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-100">
+              <h2 class="font-semibold text-gray-800 text-sm">Pastas e Arquivos</h2>
+            </div>
+            <div class="p-4 flex flex-wrap gap-2" id="folder-btns">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── Status bar ───────────────────────────────────── -->
+  <div class="h-6 bg-white border-t border-gray-200 flex items-center px-4 shrink-0">
+    <span id="statusbar" class="text-xs text-gray-400">Pronto.</span>
+    <span id="run-count" class="ml-auto text-xs text-green-600 font-medium hidden"></span>
+  </div>
+
+  <!-- ── Update Notification (abre modal) ────────────────── -->
+  <div id="update-banner" class="hidden fixed top-3 right-4 z-[90]">
+    <button onclick="openUpdateModal()"
+      class="bg-gradient-to-r from-nox-600 to-purple-600 text-white rounded-xl shadow-2xl px-5 py-3 flex items-center gap-3 max-w-sm hover:shadow-3xl transition-shadow cursor-pointer border-0">
+      <i data-lucide="sparkles" class="w-5 h-5 shrink-0"></i>
+      <div class="flex-1 min-w-0 text-left">
+        <p class="text-sm font-semibold">Nova versao disponivel!</p>
+        <p id="update-version" class="text-xs text-white/70"></p>
+      </div>
+      <span class="text-xs bg-white/20 px-3 py-1.5 rounded-lg font-medium whitespace-nowrap">Ver detalhes</span>
+      <span onclick="event.stopPropagation(); document.getElementById('update-banner').classList.add('hidden')" class="text-white/40 hover:text-white">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </span>
+    </button>
+  </div>
+
+  <!-- ═══ MODAL: Atualizacao ═════════════════════════════════ -->
+  <div id="modal-update" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-nox-600 to-purple-600 px-6 py-5 text-white">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-bold text-lg">Atualizacao Disponivel</h2>
+            <p id="update-modal-version" class="text-sm text-white/70"></p>
+          </div>
+          <button onclick="closeModal('modal-update')" class="ml-auto text-white/50 hover:text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Release name -->
+      <div class="px-6 pt-5 pb-2">
+        <h3 id="update-release-name" class="font-semibold text-gray-800"></h3>
+        <p id="update-date" class="text-xs text-gray-400 mt-1"></p>
+      </div>
+      <!-- Changelog -->
+      <div class="px-6 pb-4 max-h-64 overflow-y-auto" id="update-changelog"></div>
+      <!-- Download progress -->
+      <div id="update-progress" class="hidden px-6 pb-4">
+        <div class="bg-gray-100 rounded-full h-2.5 overflow-hidden">
+          <div id="update-progress-bar" class="bg-nox-600 h-full rounded-full transition-all duration-300" style="width:0%"></div>
+        </div>
+        <p id="update-progress-text" class="text-xs text-gray-400 mt-2 text-center">Preparando download...</p>
+      </div>
+      <!-- Footer -->
+      <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50">
+        <button onclick="closeModal('modal-update')"
+          class="btn-base px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-200 rounded-lg border border-gray-200">Agora nao</button>
+        <div class="flex gap-2">
+          <a id="update-github-link" href="#" target="_blank"
+            class="btn-base flex items-center gap-1.5 px-4 py-2.5 text-sm text-gray-600 hover:bg-gray-100 rounded-lg border border-gray-200">
+            <i data-lucide="github" class="w-4 h-4"></i> GitHub
+          </a>
+          <button id="btn-update-download" onclick="startUpdateDownload()"
+            class="btn-base flex items-center gap-1.5 px-5 py-2.5 text-sm bg-nox-600 hover:bg-nox-700 text-white rounded-lg font-medium shadow-sm">
+            <i data-lucide="download" class="w-4 h-4"></i> Atualizar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       MODAL: Adicionar / Editar Site
+  ════════════════════════════════════════════════════ -->
+  <div id="modal-site" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+        <div class="w-8 h-8 rounded-lg bg-nox-100 flex items-center justify-center">
+          <i data-lucide="server" class="w-4 h-4 text-nox-600"></i>
+        </div>
+        <h2 id="modal-site-title" class="font-semibold text-gray-800">Adicionar Site</h2>
+        <button onclick="closeModal('modal-site')" class="ml-auto text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+        <input type="hidden" id="site-edit-id" value="-1" />
+
+        <!-- Nome -->
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1.5">Nome do site</label>
+          <input id="s-name" type="text" placeholder="Meu Portfolio"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-800 bg-white" />
+        </div>
+
+        <!-- Pasta -->
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1.5">Pasta raiz</label>
+          <div class="flex gap-2">
+            <input id="s-path" type="text" placeholder="C:\Sites\meu-portfolio\dist"
+              class="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-800 bg-white" />
+            <button onclick="pickFolder()"
+              class="btn-base flex items-center gap-1.5 border border-gray-200 hover:bg-gray-50 px-3 py-2 rounded-lg text-sm text-gray-600">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              Procurar
+            </button>
+          </div>
+          <p id="path-hint" class="mt-1 text-xs text-gray-400"></p>
+        </div>
+
+        <!-- Porta -->
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1.5">Porta</label>
+          <div class="flex gap-2 items-center">
+            <input id="s-port" type="number" min="1" max="65535"
+              class="w-28 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-800 bg-white" />
+            <button onclick="autoPort()"
+              class="btn-base text-xs text-nox-600 hover:text-nox-700 hover:bg-nox-50 px-2.5 py-1.5 rounded-md border border-nox-200">
+              Auto
+            </button>
+            <span id="port-hint" class="text-xs text-gray-400 ml-1"></span>
+          </div>
+        </div>
+
+        <!-- Opções toggle -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <label id="tog-upnp" onclick="toggleOpt('upnp')" class="flex items-center gap-2 cursor-pointer p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50">
+            <div id="opt-upnp" class="w-4 h-4 rounded border-2 border-nox-600 bg-nox-600 flex items-center justify-center">
+              <i data-lucide="check" class="w-2.5 h-2.5 text-white"></i>
+            </div>
+            <span class="text-xs text-gray-700">UPnP</span>
+          </label>
+          <label id="tog-cors" onclick="toggleOpt('cors')" class="flex items-center gap-2 cursor-pointer p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50">
+            <div id="opt-cors" class="w-4 h-4 rounded border-2 border-nox-600 bg-nox-600 flex items-center justify-center">
+              <i data-lucide="check" class="w-2.5 h-2.5 text-white"></i>
+            </div>
+            <span class="text-xs text-gray-700">CORS</span>
+          </label>
+          <label id="tog-gzip" onclick="toggleOpt('gzip')" class="flex items-center gap-2 cursor-pointer p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50">
+            <div id="opt-gzip" class="w-4 h-4 rounded border-2 border-nox-600 bg-nox-600 flex items-center justify-center">
+              <i data-lucide="check" class="w-2.5 h-2.5 text-white"></i>
+            </div>
+            <span class="text-xs text-gray-700">Gzip</span>
+          </label>
+          <label id="tog-https" onclick="toggleOpt('https')" class="flex items-center gap-2 cursor-pointer p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50">
+            <div id="opt-https" class="w-4 h-4 rounded border-2 border-gray-300 flex items-center justify-center">
+            </div>
+            <span class="text-xs text-gray-700">HTTPS</span>
+          </label>
+          <label id="tog-auth" onclick="toggleOpt('auth')" class="flex items-center gap-2 cursor-pointer p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 col-span-2">
+            <div id="opt-auth" class="w-4 h-4 rounded border-2 border-gray-300 flex items-center justify-center">
+            </div>
+            <span class="text-xs text-gray-700">Exigir autenticação (usuário e senha)</span>
+          </label>
+        </div>
+
+        <!-- Auth fields -->
+        <div id="auth-fields" class="hidden space-y-3 pt-1 border-t border-gray-100">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">Usuário</label>
+            <input id="s-user" type="text"
+              class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">Senha <span class="text-gray-400">(deixe em branco para manter)</span></label>
+            <input id="s-pass" type="password"
+              class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-100 bg-gray-50">
+        <button onclick="closeModal('modal-site')"
+          class="btn-base px-4 py-2 text-sm text-gray-600 hover:bg-gray-200 rounded-lg border border-gray-200">
+          Cancelar
+        </button>
+        <button onclick="saveSite()"
+          class="btn-base px-5 py-2 text-sm bg-nox-600 hover:bg-nox-700 text-white rounded-lg font-medium shadow-sm">
+          Salvar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       MODAL: GitHub Clone
+  ════════════════════════════════════════════════════ -->
+  <div id="modal-github" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+        <div class="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center">
+          <i data-lucide="github" class="w-4 h-4 text-white"></i>
+        </div>
+        <h2 class="font-semibold text-gray-800">Clonar do GitHub</h2>
+        <button onclick="closeModal('modal-github')" class="ml-auto text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1.5">URL do repositório</label>
+          <input id="gh-url" type="url" placeholder="https://github.com/usuario/repositorio"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">Nome do site <span class="text-gray-400">(opcional)</span></label>
+            <input id="gh-name" type="text" placeholder="Detectado automaticamente"
+              class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-1.5">Porta</label>
+            <div class="flex gap-2">
+              <input id="gh-port" type="number" min="1" max="65535"
+                class="flex-1 border border-gray-200 rounded-lg px-3 py-2.5 text-sm bg-white" />
+              <button onclick="ghAutoPort()"
+                class="btn-base text-xs text-nox-600 border border-nox-200 hover:bg-nox-50 px-2 rounded-lg">Auto</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-4 text-xs text-gray-600">
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="gh-cors" type="checkbox" checked class="accent-nox-600" /> CORS</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="gh-gzip" type="checkbox" checked class="accent-nox-600" /> Gzip</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="gh-upnp" type="checkbox" checked class="accent-nox-600" /> UPnP</label>
+        </div>
+
+        <!-- Progress log -->
+        <div id="gh-log" class="hidden bg-gray-50 rounded-lg border border-gray-200 p-3 font-mono text-xs h-28 overflow-y-auto space-y-0.5">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-100 bg-gray-50">
+        <button onclick="closeModal('modal-github')"
+          class="btn-base px-4 py-2 text-sm text-gray-600 hover:bg-gray-200 rounded-lg border border-gray-200">
+          Cancelar
+        </button>
+        <button id="btn-clone" onclick="startClone()"
+          class="btn-base px-5 py-2 text-sm bg-gray-900 hover:bg-gray-800 text-white rounded-lg font-medium shadow-sm flex items-center gap-2">
+          <i data-lucide="git-branch" class="w-4 h-4"></i>
+          Clonar
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       MODAL: Template de Projeto
+  ════════════════════════════════════════════════════ -->
+  <div id="modal-template" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+      <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+        <div class="w-8 h-8 rounded-lg bg-nox-100 flex items-center justify-center">
+          <i data-lucide="layout-template" class="w-4 h-4 text-nox-600"></i>
+        </div>
+        <h2 class="font-semibold text-gray-800">Novo Projeto</h2>
+        <button onclick="closeModal('modal-template')" class="ml-auto text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1.5">Nome do projeto</label>
+          <input id="tpl-name" type="text" placeholder="meu-projeto"
+            class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-800 bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1.5">Porta</label>
+          <div class="flex gap-2">
+            <input id="tpl-port" type="number" min="1" max="65535"
+              class="w-28 border border-gray-200 rounded-lg px-3 py-2.5 text-sm text-gray-800 bg-white" />
+            <button onclick="tplAutoPort()" class="btn-base text-xs text-nox-600 border border-nox-200 hover:bg-nox-50 px-2.5 rounded-lg">Auto</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-3">Escolha um template</label>
+          <div id="tpl-grid" class="grid grid-cols-2 gap-2">
+            <!-- Preenchido pelo JS -->
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-6 py-4 border-t border-gray-100 bg-gray-50">
+        <button onclick="closeModal('modal-template')"
+          class="btn-base px-4 py-2 text-sm text-gray-600 hover:bg-gray-200 rounded-lg border border-gray-200">
+          Cancelar
+        </button>
+        <button onclick="createTemplate()" id="btn-create-tpl"
+          class="btn-base px-5 py-2 text-sm bg-nox-600 hover:bg-nox-700 text-white rounded-lg font-medium shadow-sm">
+          Criar Projeto
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       MODAL: QR Code
+  ════════════════════════════════════════════════════ -->
+  <div id="modal-qr" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/20 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-80 overflow-hidden fade-in">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
+        <i data-lucide="smartphone" class="w-5 h-5 text-nox-600"></i>
+        <h2 class="font-semibold text-gray-800 text-sm">Acesso pelo celular</h2>
+        <button onclick="closeModal('modal-qr')" class="ml-auto text-gray-400 hover:text-gray-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 text-center">
+        <div id="qr-image-container" class="flex justify-center mb-3">
+          <img id="qr-image" src="" alt="QR Code" class="w-48 h-48 rounded-lg border border-gray-200" style="display:none" />
+          <pre id="qr-text" class="font-mono text-[6px] leading-tight bg-white text-black inline-block p-2 border border-gray-200 rounded" style="display:none"></pre>
+        </div>
+        <p class="text-xs text-gray-400 mb-3">Escaneie com a camera do celular</p>
+        <div class="flex items-center gap-2">
+          <input id="qr-url-input" type="text" readonly
+            class="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-xs text-nox-700 bg-gray-50" />
+          <button onclick="copyQrUrl()"
+            class="btn-base text-xs bg-nox-600 hover:bg-nox-700 text-white px-3 py-2 rounded-lg font-medium">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       TOAST notification
+  ════════════════════════════════════════════════════ -->
+  <div id="toast" class="hidden fixed bottom-8 left-1/2 -translate-x-1/2 z-[100]">
+    <div class="flex items-center gap-2.5 bg-gray-900 text-white text-sm px-4 py-3 rounded-xl shadow-2xl">
+      <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-green-400 shrink-0"></i>
+      <span id="toast-msg">Mensagem</span>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════════
+       JAVASCRIPT
+  ════════════════════════════════════════════════════ -->
+  <script>
+  // ── Estado global ────────────────────────────────────────────────────────
+  let sites         = [];
+  let selectedId    = null;
+  let logCount      = 0;
+  let opts          = { upnp: true, cors: true, gzip: true, https: false, auth: false };
+
+  // ── Init ─────────────────────────────────────────────────────────────────
+  window.addEventListener('pywebviewready', async () => {
+    lucide.createIcons();
+    await loadNetworkInfo();
+    await loadSites();
+    await loadAppInfo();
+    navigate('servers');
+    initDarkMode();
+    updateLogSiteFilter();
+    // Auto-update check (silencioso)
+    try { pywebview.api.check_update(); } catch(e) {}
+  });
+
+  // Fallback se pywebview demorar
+  setTimeout(() => {
+    if (typeof pywebview === 'undefined') {
+      console.warn('pywebview não disponível. Modo dev.');
+    }
+  }, 3000);
+
+  // ── Eventos Python → JS ──────────────────────────────────────────────────
+  window.addEventListener('nox:sites_changed', () => loadSites());
+  window.addEventListener('nox:log', e => appendLog(e.detail.msg, e.detail.level));
+
+  window.addEventListener('nox:clone_done', e => {
+    if (e.detail.ok) {
+      closeModal('modal-github');
+      showToast('Repositório clonado com sucesso!', 'success');
+      navigate('logs');
+    } else {
+      showToast('Clone falhou: ' + e.detail.error, 'error');
+    }
+  });
+
+  // ── Auto-Update Flow ───────────────────────────────────────────────────────
+  let currentUpdateInfo = null;
+
+  window.addEventListener('nox:update_check', e => {
+    const d = e.detail;
+    if (d && d.available) {
+      currentUpdateInfo = d;
+      document.getElementById('update-version').textContent = `${d.current} → ${d.latest}`;
+      document.getElementById('update-banner').classList.remove('hidden');
+      lucide.createIcons();
+    }
+  });
+
+  function openUpdateModal() {
+    document.getElementById('update-banner').classList.add('hidden');
+    if (!currentUpdateInfo) return;
+    
+    const d = currentUpdateInfo;
+    document.getElementById('update-modal-version').textContent = `Versão ${d.latest}`;
+    document.getElementById('update-release-name').textContent = d.release_name;
+    
+    // Formata a data (ex: 15 de Abr, 2024)
+    if (d.published_at) {
+      try {
+        const date = new Date(d.published_at);
+        document.getElementById('update-date').textContent = "Publicado em: " + 
+          date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch(e) { document.getElementById('update-date').textContent = ''; }
+    }
+
+    // Configura os links
+    document.getElementById('update-github-link').href = d.url || '#';
+    
+    const btnDown = document.getElementById('btn-update-download');
+    if (!d.download_url) {
+      btnDown.disabled = true;
+      btnDown.innerHTML = '<i data-lucide="external-link" class="w-4 h-4"></i> Baixar pelo GitHub';
+      btnDown.onclick = () => window.open(d.url, '_blank');
+      btnDown.classList.replace('bg-nox-600', 'bg-gray-400');
+    } else {
+      btnDown.disabled = false;
+      btnDown.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i> Atualizar Agora';
+      btnDown.onclick = startUpdateDownload;
+      btnDown.classList.add('bg-nox-600');
+    }
+
+    // Renderiza changelog
+    const cl = d.changelog || {};
+    let html = '';
+    
+    const secMap = [
+      { id: 'added', title: '✨ Novidades', color: 'text-purple-600' },
+      { id: 'fixed', title: '🐛 Correções', color: 'text-red-500' },
+      { id: 'changed', title: '🔧 Mudanças', color: 'text-blue-500' },
+      { id: 'other', title: '📝 Outros', color: 'text-gray-500' }
+    ];
+
+    secMap.forEach(sec => {
+      const items = cl[sec.id] || [];
+      if (items.length > 0) {
+        html += `<h4 class="font-semibold text-xs ${sec.color} mb-2 mt-3">${sec.title}</h4>`;
+        html += `<ul class="space-y-1.5 mb-2">`;
+        items.forEach(item => {
+          html += `<li class="text-xs text-gray-600 flex items-start gap-2">
+            <span class="text-gray-300 mt-0.5">•</span>
+            <span class="flex-1">${esc(item)}</span>
+          </li>`;
+        });
+        html += `</ul>`;
+      }
+    });
+
+    if (!html) {
+      html = `<p class="text-xs text-gray-500 whitespace-pre-wrap">${esc(d.body_raw)}</p>`;
+    }
+
+    document.getElementById('update-changelog').innerHTML = html || '<p class="text-xs text-gray-400">Sem detalhes divulgados.</p>';
+    
+    // Reseta progresso
+    document.getElementById('update-progress').classList.add('hidden');
+    document.getElementById('update-progress-bar').style.width = '0%';
+    document.getElementById('update-changelog').classList.remove('hidden');
+
+    document.getElementById('modal-update').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  async function startUpdateDownload() {
+    if (!currentUpdateInfo || !currentUpdateInfo.download_url) return;
+    
+    // Esconder changelog, mostrar progresso
+    document.getElementById('update-changelog').classList.add('hidden');
+    document.getElementById('update-progress').classList.remove('hidden');
+    
+    const btn = document.getElementById('btn-update-download');
+    btn.disabled = true;
+    btn.innerHTML = '<i data-lucide="loader" class="w-4 h-4 animate-spin"></i> Baixando...';
+    lucide.createIcons();
+
+    await pywebview.api.download_update(currentUpdateInfo.download_url);
+  }
+
+  window.addEventListener('nox:update_download', async e => {
+    const d = e.detail;
+    const bar = document.getElementById('update-progress-bar');
+    const text = document.getElementById('update-progress-text');
+    const btn = document.getElementById('btn-update-download');
+
+    if (d.status === 'downloading') {
+      bar.style.width = d.pct + '%';
+      const mb = (d.downloaded / 1048576).toFixed(1);
+      const totalMb = (d.total / 1048576).toFixed(1);
+      text.textContent = `Baixando... ${d.pct}% (${mb} MB / ${totalMb} MB)`;
+    } 
+    else if (d.status === 'done' && d.ok) {
+      bar.style.width = '100%';
+      text.textContent = 'Download concluído! Iniciando instalador...';
+      bar.classList.replace('bg-nox-600', 'bg-green-500');
+      
+      btn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> Concluído';
+      lucide.createIcons();
+
+      setTimeout(() => {
+        pywebview.api.open_update_file(d.path);
+        closeModal('modal-update');
+      }, 1500);
+    }
+    else if (d.status === 'error') {
+      text.textContent = 'Erro no download: ' + d.error;
+      text.classList.replace('text-gray-400', 'text-red-500');
+      bar.classList.replace('bg-nox-600', 'bg-red-500');
+      btn.disabled = false;
+      btn.innerHTML = 'Tentar Novamente';
+    }
+  });
+
+  // Template done
+  window.addEventListener('nox:template_done', async e => {
+    if (e.detail.ok) {
+      closeModal('modal-template');
+      showToast('Projeto criado e deployado!', 'success');
+      await loadSites();
+      navigate('servers');
+    } else {
+      showToast('Criacao falhou: ' + e.detail.error, 'error');
+    }
+  });
+
+  // Análise automática iniciada (ao adicionar site local)
+  window.addEventListener('nox:analysis_started', e => {
+    const { name } = e.detail;
+    setStatus('Analisando "' + name + '"...');
+    appendLog('[Setup] Analisando "' + name + '" (npm install + build se necessario)...', 'info');
+  });
+
+
+  // Análise automática concluída
+  window.addEventListener('nox:analysis_done', async e => {
+    const { idx, ok, type, framework, url, errors } = e.detail;
+    await loadSites();
+
+    // Volta para Servidores e seleciona o site
+    navigate('servers');
+    selectedId = idx;
+    renderSiteList();
+    const s = sites.find(s => s._id === idx);
+    if (s) renderDetail(s);
+
+    if (ok) {
+      if (url) {
+        showToast('Deployed! ' + url, 'success');
+        appendLog('[Deploy] No ar: ' + url, 'success');
+        setStatus('Deployed -> ' + url);
+      } else {
+        const fw = framework ? ' (' + framework + ')' : '';
+        showToast('Site' + fw + ' configurado!', 'success');
+        setStatus('Pronto.');
+      }
+    } else {
+      showToast('Setup com erros. Veja os Logs.', 'warning');
+      setStatus('Erro no setup.');
+    }
+
+    if (errors && errors.length) {
+      errors.forEach(err => appendLog('[AVISO] ' + err, 'warning'));
+    }
+  });
+
+  // ── Navegação ─────────────────────────────────────────────────────────────
+  function navigate(page) {
+    ['servers','logs','settings'].forEach(p => {
+      document.getElementById(`page-${p}`).classList.add('hidden');
+      const nav = document.getElementById(`nav-${p}`);
+      nav.querySelector('button').classList.remove('bg-nox-50','text-nox-700','font-semibold');
+      nav.querySelector('button').classList.add('text-gray-600');
+    });
+    document.getElementById(`page-${page}`).classList.remove('hidden');
+    const activeBtn = document.getElementById(`nav-${page}`).querySelector('button');
+    activeBtn.classList.add('bg-nox-50','text-nox-700','font-semibold');
+    activeBtn.classList.remove('text-gray-600');
+    if (page === 'logs') {
+      document.getElementById('log-badge').classList.add('hidden');
+      logCount = 0;
+    }
+    lucide.createIcons();
+  }
+
+  // ── Carrega sites ─────────────────────────────────────────────────────────
+  async function loadSites() {
+    const raw = await pywebview.api.get_sites();
+    sites = JSON.parse(raw);
+    renderSiteList();
+    if (selectedId !== null) {
+      const s = sites.find(s => s._id === selectedId);
+      if (s) renderDetail(s); else clearDetail();
+    }
+    document.getElementById('site-count').textContent = `${sites.length} configurado(s)`;
+    updateRunCount();
+  }
+
+  async function loadNetworkInfo() {
+    const raw  = await pywebview.api.get_network_info();
+    const info = JSON.parse(raw);
+    document.getElementById('ip-local').querySelector('span').textContent = info.local;
+    document.getElementById('ip-public').querySelector('span').textContent = info.public;
+  }
+
+  async function loadAppInfo() {
+    const raw  = await pywebview.api.get_app_info();
+    const info = JSON.parse(raw);
+    document.getElementById('version-badge').textContent = `v${info.version}`;
+
+    const rows = [
+      ['Versão',          `NoxHost v${info.version}`],
+      ['Python',          info.python],
+      ['Configuração em', info.config],
+      ['Repositórios em', info.repos_dir],
+      ['Log em',          info.log_file],
+    ];
+    document.getElementById('about-rows').innerHTML = rows.map(([k, v], i) => `
+      <div class="px-5 py-3 flex items-center gap-4 ${i%2===0?'bg-gray-50':''}">
+        <span class="text-xs text-gray-400 w-36 shrink-0">${k}</span>
+        <span class="text-xs text-gray-700 truncate" title="${v}">${v}</span>
+      </div>`).join('');
+
+    document.getElementById('folder-btns').innerHTML = `
+      <button onclick="pywebview.api.open_folder('${info.config.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}'.replace(/[^\\\\]+$/, ''))"
+        class="btn-base flex items-center gap-1.5 text-sm border border-gray-200 hover:bg-gray-50 px-3 py-2 rounded-lg text-gray-600">
+        <i data-lucide="folder" class="w-4 h-4"></i> Configurações
+      </button>
+      <button onclick="pywebview.api.open_folder('${info.repos_dir.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')"
+        class="btn-base flex items-center gap-1.5 text-sm border border-gray-200 hover:bg-gray-50 px-3 py-2 rounded-lg text-gray-600">
+        <i data-lucide="folder" class="w-4 h-4"></i> Repositórios
+      </button>
+      <button onclick="pywebview.api.open_folder('${info.log_file.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}'.replace(/[^\\\\]+$/, ''))"
+        class="btn-base flex items-center gap-1.5 text-sm border border-gray-200 hover:bg-gray-50 px-3 py-2 rounded-lg text-gray-600">
+        <i data-lucide="folder" class="w-4 h-4"></i> Logs
+      </button>`;
+    lucide.createIcons();
+  }
+
+  // ── Render lista de sites ─────────────────────────────────────────────────
+  function renderSiteList() {
+    const el = document.getElementById('site-list');
+    if (!sites.length) {
+      el.innerHTML = `<div class="text-center py-8 text-xs text-gray-400">
+        <i data-lucide="server-off" class="w-8 h-8 mx-auto mb-3 text-gray-300"></i>
+        Nenhum site configurado
+      </div>`;
+      lucide.createIcons();
+      return;
+    }
+    el.innerHTML = sites.map(s => {
+      const running = s._running;
+      const sel     = s._id === selectedId;
+      const dotCol  = running ? 'text-green-500' : 'text-gray-300';
+      return `<div
+        onclick="selectSite(${s._id})"
+        class="site-card cursor-pointer rounded-xl border p-3 ${
+          sel
+            ? 'border-nox-300 bg-nox-50 shadow-sm shadow-nox-100'
+            : 'border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm'
+        }">
+        <div class="flex items-center gap-2 mb-1.5">
+          <i data-lucide="circle" class="w-2.5 h-2.5 ${dotCol} fill-current"></i>
+          <span class="text-sm font-semibold text-gray-800 truncate">${esc(s.name)}</span>
+        </div>
+        <div class="text-xs text-gray-400 truncate mb-2">${siteUrl(s)}</div>
+        <div class="flex flex-wrap gap-1">
+          ${running  ? badge('Online',  'green') : badge('Offline', 'gray')}
+          ${s.https  ? badge('HTTPS',   'violet') : ''}
+          ${s.auth_enabled ? badge('Auth', 'amber') : ''}
+          ${s.cors   ? badge('CORS',    'slate') : ''}
+        </div>
+      </div>`;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  function badge(label, color) {
+    const map = {
+      green:  'bg-green-100 text-green-700',
+      gray:   'bg-gray-100 text-gray-500',
+      violet: 'bg-violet-100 text-violet-700',
+      amber:  'bg-amber-100 text-amber-700',
+      slate:  'bg-slate-100 text-slate-500',
+    };
+    return `<span class="badge px-1.5 py-0.5 rounded-md ${map[color]||map.gray}">${label}</span>`;
+  }
+
+  // ── Render detalhe ─────────────────────────────────────────────────────────
+  function selectSite(id) {
+    selectedId = id;
+    renderSiteList();
+    const s = sites.find(s => s._id === id);
+    if (s) renderDetail(s);
+  }
+
+  function clearDetail() {
+    selectedId = null;
+    document.getElementById('empty-state').classList.remove('hidden');
+    document.getElementById('site-detail').classList.add('hidden');
+  }
+
+  function renderDetail(s) {
+    document.getElementById('empty-state').classList.add('hidden');
+    const det = document.getElementById('site-detail');
+    det.classList.remove('hidden');
+
+    const running = s._running;
+    const url     = siteUrl(s);
+    const github  = s.github_url;
+    const tunnel  = s._tunnel || null;
+    const hasTunnel = !!tunnel;
+    const watcherOn = !!s.auto_rebuild;
+
+    det.innerHTML = `
+      <!-- ── Header card ───────────────────────────────────────────────── -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl ${running ? 'bg-green-100' : 'bg-gray-100'} flex items-center justify-center shrink-0">
+            <i data-lucide="${running ? 'server' : 'server-off'}" class="w-6 h-6 ${running ? 'text-green-600' : 'text-gray-400'}"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h2 class="text-lg font-bold text-gray-900">${esc(s.name)}</h2>
+            <div class="mt-1 text-xs text-gray-400 flex items-center gap-1">
+              <i data-lucide="folder" class="w-3 h-3 shrink-0"></i>
+              <span class="truncate" title="${esc(s.path)}">${esc(s.path)}</span>
+              <button onclick="pywebview.api.open_folder('${s.path.replace(/\\/g,'\\\\')}')" class="ml-1 text-nox-500 hover:text-nox-700 shrink-0">
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Status pill -->
+          <span id="health-badge-${s._id}" class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full ${
+            running ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+          }">${running ? 'Online' : 'Offline'}</span>
+        </div>
+
+        <!-- ── Botões de ação ──────────────────────────────────────────── -->
+        <div class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-gray-100">
+          ${running
+            ? `<button onclick="stopSite(${s._id})"
+                class="btn-base flex items-center gap-1.5 bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 px-4 py-2 rounded-lg text-sm font-medium">
+                <i data-lucide="square" class="w-4 h-4"></i> Parar
+              </button>`
+            : `<button onclick="startSite(${s._id})"
+                class="btn-base flex items-center gap-1.5 bg-nox-600 hover:bg-nox-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm">
+                <i data-lucide="play" class="w-4 h-4"></i> Iniciar
+              </button>`
+          }
+          ${running ? `
+            <button onclick="pywebview.api.open_browser(${s._id})"
+              class="btn-base flex items-center gap-1.5 border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm">
+              <i data-lucide="globe" class="w-4 h-4"></i> Abrir
+            </button>
+            <button onclick="showQR(${s._id})"
+              class="btn-base flex items-center gap-1.5 border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm">
+              <i data-lucide="smartphone" class="w-4 h-4"></i> QR Code
+            </button>` : ''}
+          <button onclick="runDiag(${s._id})"
+            class="btn-base flex items-center gap-1.5 border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm">
+            <i data-lucide="stethoscope" class="w-4 h-4"></i> Diagnostico
+          </button>
+          <button onclick="analyzeSite(${s._id})"
+            class="btn-base flex items-center gap-1.5 border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm">
+            <i data-lucide="scan-search" class="w-4 h-4"></i> Re-analisar
+          </button>
+          <button onclick="editSite(${s._id})"
+            class="btn-base flex items-center gap-1.5 border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm">
+            <i data-lucide="pencil" class="w-4 h-4"></i> Editar
+          </button>
+          <button onclick="deleteSite(${s._id})"
+            class="btn-base flex items-center gap-1.5 border border-red-100 hover:bg-red-50 text-red-600 px-3 py-2 rounded-lg text-sm ml-auto">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Remover
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Card de Acesso (URL Local + Tunnel) ─────────────────────── -->
+      ${running ? `
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-3 border-b border-gray-100">
+          <span class="text-sm font-semibold text-gray-700">Acesso</span>
+        </div>
+
+        <!-- URL Local -->
+        <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-50">
+          <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+            <i data-lucide="network" class="w-4 h-4 text-blue-500"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs text-gray-400 mb-0.5">IP Local / Rede</p>
+            <a onclick="pywebview.api.open_browser(${s._id})" class="text-sm font-mono text-nox-600 hover:underline cursor-pointer truncate block">${esc(url)}</a>
+          </div>
+          <button onclick="copyText('${esc(url)}')" title="Copiar" class="text-gray-400 hover:text-gray-600">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Tunnel URL -->
+        <div class="px-5 py-3 flex items-center gap-3" id="tunnel-row-${s._id}">
+          <div class="w-8 h-8 rounded-lg ${hasTunnel ? 'bg-purple-100' : 'bg-gray-50'} flex items-center justify-center shrink-0">
+            <i data-lucide="globe-2" class="w-4 h-4 ${hasTunnel ? 'text-purple-600' : 'text-gray-300'}"></i>
+          </div>
+          <div class="flex-1 min-w-0" id="tunnel-info-${s._id}">
+            ${hasTunnel
+              ? `<p class="text-xs text-gray-400 mb-0.5">URL Publica (Tunnel)</p>
+                 <a href="${esc(tunnel)}" target="_blank" class="text-sm font-mono text-purple-600 hover:underline truncate block">${esc(tunnel)}</a>`
+              : `<p class="text-xs text-gray-400">URL Publica (Tunnel)</p>
+                 <p class="text-xs text-gray-300 mt-0.5">Clique em "Expor" para criar um link publico</p>`
+            }
+          </div>
+          ${hasTunnel
+            ? `<button onclick="copyText('${esc(tunnel)}')" title="Copiar" class="text-gray-400 hover:text-gray-600 mr-1">
+                 <i data-lucide="copy" class="w-4 h-4"></i>
+               </button>
+               <button onclick="closeTunnel(${s._id})" title="Fechar tunnel"
+                 class="btn-base text-xs px-2.5 py-1 rounded-lg border border-red-200 text-red-500 hover:bg-red-50">
+                 Fechar
+               </button>`
+            : `<button onclick="openTunnel(${s._id})" id="btn-tunnel-${s._id}"
+                 class="btn-base flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-purple-200 bg-purple-50 text-purple-700 hover:bg-purple-100 font-medium whitespace-nowrap">
+                 <i data-lucide="globe-2" class="w-3.5 h-3.5"></i> Expor
+               </button>`
+          }
+        </div>
+      </div>` : ''}
+
+      <!-- ── Configuração ─────────────────────────────────────────────── -->
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
+          <span class="text-sm font-semibold text-gray-700">Configuracao</span>
+        </div>
+        <div class="divide-y divide-gray-50">
+          ${infoRow('Porta',        s.port)}
+          ${infoRow('Protocolo',    s.https ? 'HTTPS' : 'HTTP')}
+          ${infoRow('CORS',         s.cors  ? 'Ativo' : 'Inativo')}
+          ${infoRow('Gzip',         s.gzip  ? 'Ativo' : 'Inativo')}
+          ${infoRow('Autenticacao', s.auth_enabled ? `Ativa (${s.auth_user})` : 'Inativa')}
+          ${infoRow('UPnP',         s.upnp  ? 'Ativo' : 'Inativo')}
+          ${infoRow('Auto-rebuild', watcherOn
+            ? `<span class="text-green-600">Ativo</span> <button onclick="toggleWatcher(${s._id},false)" class="ml-2 text-xs text-gray-400 hover:text-red-500">Desativar</button>`
+            : `<span class="text-gray-400">Inativo</span> <button onclick="toggleWatcher(${s._id},true)" class="ml-2 text-xs text-nox-600 hover:text-nox-700">Ativar</button>`
+          )}
+          ${github ? infoRow('GitHub', `<a class="text-nox-600 hover:underline truncate block max-w-xs" href="${github}">${esc(github)}</a>`) : ''}
+        </div>
+      </div>
+
+      ${github ? `
+      <!-- ── GitHub card ─────────────────────────────────────────────── -->
+      <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-8 h-8 rounded-lg bg-gray-900 flex items-center justify-center">
+            <i data-lucide="github" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <span class="text-sm font-semibold text-gray-700">Repositorio GitHub</span>
+            <p class="text-xs text-gray-400 mt-0.5">Webhook: <span class="font-mono">${esc(url)}/noxhost-webhook</span></p>
+          </div>
+        </div>
+        <button onclick="pullRebuild(${s._id})"
+          class="btn-base flex items-center gap-1.5 border border-gray-200 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i> Pull & Rebuild
+        </button>
+      </div>` : ''}
+
+      <!-- ── Analytics card ──────────────────────────────────────────── -->
+      ${running ? `
+      <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
+          <span class="text-sm font-semibold text-gray-700 flex items-center gap-2">
+            <i data-lucide="bar-chart-2" class="w-4 h-4 text-nox-500"></i> Analytics
+          </span>
+          <select id="analytics-period-${s._id}" onchange="loadAnalytics(${s._id})" class="text-xs border border-gray-200 rounded-md px-2 py-1 bg-white text-gray-500">
+            <option value="24">Ultimas 24h</option>
+            <option value="168">Ultimos 7 dias</option>
+            <option value="720">Ultimos 30 dias</option>
+          </select>
+        </div>
+        <div id="analytics-content-${s._id}" class="p-5">
+          <div class="flex items-center justify-center py-6">
+            <div class="text-center">
+              <i data-lucide="loader" class="w-5 h-5 text-gray-300 animate-spin mx-auto mb-2"></i>
+              <p class="text-xs text-gray-400">Carregando analytics...</p>
+            </div>
+          </div>
+        </div>
+      </div>` : ''}
+    `;
+    lucide.createIcons();
+    if (running) loadAnalytics(s._id);
+  }
+
+  function infoRow(label, value) {
+    return `<div class="px-5 py-2.5 flex items-center gap-4">
+      <span class="text-xs text-gray-400 w-32 shrink-0">${label}</span>
+      <span class="text-sm text-gray-700">${value}</span>
+    </div>`;
+  }
+
+  // ── Acoes de site ─────────────────────────────────────────────────────────
+  async function startSite(id) {
+    setStatus('Iniciando...');
+    const res = JSON.parse(await pywebview.api.start_server(id));
+    if (res.ok) showToast('Servidor iniciado \u2192 ' + res.url, 'success');
+    else        showToast('Erro: ' + res.error, 'error');
+    await loadSites();
+    const s = sites.find(s => s._id === id);
+    if (s) renderDetail(s);
+  }
+
+  async function stopSite(id) {
+    await pywebview.api.stop_server(id);
+    showToast('Servidor parado.', 'info');
+    await loadSites();
+    const s = sites.find(s => s._id === id);
+    if (s) renderDetail(s);
+  }
+
+  // ── Tunnel ────────────────────────────────────────────────────────────────
+  async function openTunnel(id) {
+    const btn = document.getElementById('btn-tunnel-' + id);
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> Conectando...';
+      lucide.createIcons();
+    }
+    const info = document.getElementById('tunnel-info-' + id);
+    if (info) {
+      info.innerHTML = '<p class="text-xs text-gray-400">URL Publica</p><p class="text-xs text-purple-400 animate-pulse mt-0.5">Criando tunel... aguarde 10-20s</p>';
+    }
+    const res = JSON.parse(await pywebview.api.expose_tunnel(id));
+    if (!res.ok) {
+      showToast('Erro ao iniciar tunel: ' + res.error, 'error');
+      await loadSites(); const s = sites.find(s => s._id === id); if (s) renderDetail(s);
+    }
+    // resultado chega via nox:tunnel_ready
+  }
+
+  async function closeTunnel(id) {
+    const res = JSON.parse(await pywebview.api.close_tunnel(id));
+    if (res.ok) showToast('Tunel fechado.', 'info');
+    else showToast('Erro: ' + res.error, 'error');
+    await loadSites();
+    const s = sites.find(s => s._id === id); if (s) renderDetail(s);
+  }
+
+  async function toggleWatcher(id, enable) {
+    const res = JSON.parse(await pywebview.api.toggle_watcher(id, enable));
+    if (res.ok) showToast(enable ? 'Auto-rebuild ativado!' : 'Auto-rebuild desativado.', enable ? 'success' : 'info');
+    else showToast('Erro: ' + res.error, 'error');
+    await loadSites();
+    const s = sites.find(s => s._id === id); if (s) renderDetail(s);
+  }
+
+  function copyText(text) {
+    navigator.clipboard.writeText(text).then(() => showToast('Copiado!', 'success')).catch(() => {
+      // Fallback para contextos sem permissao
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copiado!', 'success');
+    });
+  }
+
+  // nox:tunnel_ready — atualiza a linha do tunnel sem re-renderizar tudo
+  window.addEventListener('nox:tunnel_ready', async e => {
+    const { idx, url, error } = e.detail;
+    await loadSites();
+    const s = sites.find(s => s._id === idx);
+    if (s) renderDetail(s);  // Re-renderiza com tunnel URL preenchido
+    if (url) {
+      showToast('Tunel ativo: ' + url, 'success');
+    } else {
+      showToast('Tunel falhou. Veja os logs.', 'warning');
+    }
+  });
+
+  // nox:health — atualiza badge do site sem re-renderizar
+  window.addEventListener('nox:health', e => {
+    const { port, online, ms } = e.detail;
+    // Encontra o site pela porta
+    const s = sites.find(s => s.port === port);
+    if (!s) return;
+    const badge = document.getElementById('health-badge-' + s._id);
+    if (!badge) return;
+    if (online) {
+      badge.className = 'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-green-100 text-green-700';
+      badge.textContent = ms > 0 ? 'Online ' + ms + 'ms' : 'Online';
+    } else {
+      badge.className = 'shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full bg-red-100 text-red-600';
+      badge.textContent = 'Sem resposta';
+    }
+  });
+
+
+  async function deleteSite(id) {
+    const s = sites.find(s => s._id === id);
+    if (!confirm(`Remover "${s.name}" da lista? (Arquivos não serão apagados.)`)) return;
+    await pywebview.api.delete_site(id);
+    selectedId = null;
+    clearDetail();
+    showToast('Site removido.', 'info');
+  }
+
+  function editSite(id) {
+    const s = sites.find(s => s._id === id);
+    openAddSiteModal(s);
+  }
+
+  function runDiag(id) {
+    navigate('logs');
+    pywebview.api.run_diagnostics(id);
+    appendLog('[Diagnostico] Iniciando análise...', 'info');
+  }
+
+  function pullRebuild(id) {
+    navigate('logs');
+    pywebview.api.pull_rebuild(id);
+  }
+
+  function analyzeSite(id) {
+    navigate('logs');
+    appendLog('[Re-analise] Iniciando analyze forçada...', 'info');
+    pywebview.api.analyze_site(id);
+  }
+
+  // ── Modal Site ─────────────────────────────────────────────────────────────
+  function openAddSiteModal(s = null) {
+    opts = { upnp: true, cors: true, gzip: true, https: false, auth: false };
+    document.getElementById('site-edit-id').value = s ? s._id : -1;
+    document.getElementById('modal-site-title').textContent = s ? 'Editar Site' : 'Adicionar Site';
+    document.getElementById('s-name').value = s ? s.name : '';
+    document.getElementById('s-path').value = s ? s.path : '';
+    document.getElementById('s-user').value = s ? (s.auth_user||'') : '';
+    document.getElementById('s-pass').value = '';
+
+    if (s) {
+      opts = { upnp: s.upnp, cors: s.cors, gzip: s.gzip, https: s.https, auth: s.auth_enabled };
+      document.getElementById('s-port').value = s.port;
+    } else {
+      pywebview.api.get_free_port().then(r => { document.getElementById('s-port').value = JSON.parse(r).port; });
+    }
+    Object.keys(opts).forEach(k => updateOptUI(k));
+    updateAuthVisibility();
+    document.getElementById('modal-site').classList.remove('hidden');
+    setTimeout(() => document.getElementById('s-name').focus(), 100);
+  }
+
+  async function pickFolder() {
+    const path = await pywebview.api.pick_folder();
+    if (path) {
+      document.getElementById('s-path').value = path;
+      if (!document.getElementById('s-name').value)
+        document.getElementById('s-name').value = path.split(/[\\/]/).pop();
+      validatePath(path);
+    }
+  }
+
+  function validatePath(p) {
+    // Visual feedback básico
+    const hint = document.getElementById('path-hint');
+    if (p) hint.textContent = '✓ Pasta selecionada';
+    else   hint.textContent = '';
+    hint.className = p ? 'mt-1 text-xs text-green-600' : 'mt-1 text-xs text-gray-400';
+  }
+
+  async function autoPort() {
+    const res = JSON.parse(await pywebview.api.get_free_port());
+    document.getElementById('s-port').value = res.port;
+  }
+  async function ghAutoPort() {
+    const res = JSON.parse(await pywebview.api.get_free_port());
+    document.getElementById('gh-port').value = res.port;
+  }
+
+  function toggleOpt(key) {
+    opts[key] = !opts[key];
+    updateOptUI(key);
+    if (key === 'auth') updateAuthVisibility();
+  }
+
+  function updateOptUI(key) {
+    const el = document.getElementById(`opt-${key}`);
+    if (opts[key]) {
+      el.classList.add('bg-nox-600', 'border-nox-600');
+      el.classList.remove('border-gray-300');
+      el.innerHTML = `<i data-lucide="check" class="w-2.5 h-2.5 text-white"></i>`;
+    } else {
+      el.classList.remove('bg-nox-600', 'border-nox-600');
+      el.classList.add('border-gray-300');
+      el.innerHTML = '';
+    }
+    lucide.createIcons();
+  }
+
+  function updateAuthVisibility() {
+    const f = document.getElementById('auth-fields');
+    f.classList.toggle('hidden', !opts.auth);
+  }
+
+  async function saveSite() {
+    const name = document.getElementById('s-name').value.trim();
+    const path = document.getElementById('s-path').value.trim();
+    const port = parseInt(document.getElementById('s-port').value);
+    const id   = parseInt(document.getElementById('site-edit-id').value);
+    const pass = document.getElementById('s-pass').value;
+    const user = document.getElementById('s-user').value.trim();
+
+    if (!name) { showToast('Informe o nome do site.', 'error'); return; }
+    if (!path) { showToast('Selecione a pasta do site.', 'error'); return; }
+    if (!port || port < 1 || port > 65535) { showToast('Porta inválida.', 'error'); return; }
+
+    const site = {
+      _id: id, name, path,
+      port, upnp: opts.upnp, cors: opts.cors, gzip: opts.gzip,
+      https: opts.https, auth_enabled: opts.auth,
+      auth_user: opts.auth ? user : '',
+      auth_pass_hash: '',
+      _raw_pass: pass,
+    };
+
+    const res = JSON.parse(await pywebview.api.save_site(JSON.stringify(site)));
+    if (res.ok) {
+      closeModal('modal-site');
+      selectedId = res.id;
+      if (id === -1) {
+        // Site novo: analise em background, mostra loading na status bar
+        showToast('Site adicionado! Configurando...', 'info');
+        setStatus('Analisando e buildando em background...');
+        await loadSites();
+        renderSiteList();
+      } else {
+        showToast('Site atualizado!', 'success');
+        await loadSites();
+      }
+    } else showToast('Erro ao salvar: ' + res.error, 'error');
+  }
+
+  // ── Modal GitHub ───────────────────────────────────────────────────────────
+  function openGithubModal() {
+    document.getElementById('gh-url').value = '';
+    document.getElementById('gh-name').value = '';
+    document.getElementById('gh-log').classList.add('hidden');
+    document.getElementById('gh-log').innerHTML = '';
+    document.getElementById('btn-clone').disabled = false;
+    document.getElementById('btn-clone').textContent = 'Clonar';
+    pywebview.api.get_free_port().then(r => { document.getElementById('gh-port').value = JSON.parse(r).port; });
+    document.getElementById('modal-github').classList.remove('hidden');
+    setTimeout(() => document.getElementById('gh-url').focus(), 100);
+  }
+
+  function startClone() {
+    const url  = document.getElementById('gh-url').value.trim();
+    const name = document.getElementById('gh-name').value.trim();
+    const port = parseInt(document.getElementById('gh-port').value);
+    const cors = document.getElementById('gh-cors').checked;
+    const gzip = document.getElementById('gh-gzip').checked;
+    const upnp = document.getElementById('gh-upnp').checked;
+
+    if (!url) { showToast('Informe a URL do repositório.', 'error'); return; }
+
+    document.getElementById('gh-log').classList.remove('hidden');
+    document.getElementById('btn-clone').disabled = true;
+    document.getElementById('btn-clone').innerHTML = '<i data-lucide="loader" class="w-4 h-4 animate-spin"></i>&nbsp;Clonando...';
+    lucide.createIcons();
+
+    // Redirecionar logs do clone para o painel interno do modal
+    window.addEventListener('nox:log', function ghLog(e) {
+      const el = document.getElementById('gh-log');
+      const line = document.createElement('div');
+      line.className = `log-${e.detail.level || 'default'}`;
+      line.textContent = e.detail.msg;
+      el.appendChild(line);
+      el.scrollTop = el.scrollHeight;
+    });
+
+    pywebview.api.clone_github(url, name, port, cors, gzip, upnp);
+    navigate('logs');
+    closeModal('modal-github');
+  }
+
+  // ── QR Code (com imagem real) ──────────────────────────────────────────────
+  async function showQR(id) {
+    const s   = sites.find(s => s._id === id);
+    const url = siteUrl(s);
+    document.getElementById('qr-url-input').value = url;
+    document.getElementById('modal-qr').classList.remove('hidden');
+
+    // Tenta gerar QR real via Python
+    try {
+      const res = JSON.parse(await pywebview.api.generate_qr(url));
+      if (res.ok && res.dataUri) {
+        const img = document.getElementById('qr-image');
+        img.src = res.dataUri;
+        img.style.display = 'block';
+        document.getElementById('qr-text').style.display = 'none';
+      } else {
+        // Fallback texto
+        document.getElementById('qr-image').style.display = 'none';
+        document.getElementById('qr-text').style.display = 'block';
+        document.getElementById('qr-text').textContent = `Escaneie o link:\n${url}`;
+      }
+    } catch(e) {
+      document.getElementById('qr-image').style.display = 'none';
+      document.getElementById('qr-text').style.display = 'block';
+      document.getElementById('qr-text').textContent = `Escaneie o link:\n${url}`;
+    }
+    lucide.createIcons();
+  }
+
+  function copyQrUrl() {
+    const val = document.getElementById('qr-url-input').value;
+    navigator.clipboard.writeText(val).then(() => showToast('URL copiada!', 'success'));
+  }
+
+  // ── Log panel ──────────────────────────────────────────────────────────────
+  function appendLog(msg, level = 'default') {
+    const panel = document.getElementById('log-panel');
+    // Remove o placeholder inicial
+    if (panel.querySelector('.text-gray-400')?.textContent?.includes('Aguardando'))
+      panel.innerHTML = '';
+
+    const line = document.createElement('div');
+    const ts   = new Date().toLocaleTimeString('pt-BR', {hour12:false});
+
+    // Linha divisória (─── ...)
+    const isDivider = msg.trim().startsWith('─') || msg.trim().startsWith('-'.repeat(10));
+    if (isDivider) {
+      line.className = 'log-divider leading-4 my-1';
+      line.textContent = msg;
+      panel.appendChild(line);
+      panel.scrollTop = panel.scrollHeight;
+      return;
+    }
+
+    // Output bruto de comandos (linha com 4 espaços de indent)
+    const isRaw = msg.startsWith('    ');
+    const colorClass = `log-${level}`;
+
+    if (isRaw) {
+      // sem timestamp, indent menor, fonte menor
+      line.className = `${colorClass} leading-4 pl-4 text-[11px] opacity-80`;
+      line.textContent = msg.trim();
+    } else {
+      // Linha normal com timestamp e prefixo
+      line.className = `${colorClass} leading-5 flex gap-2`;
+      const tsSpan  = document.createElement('span');
+      tsSpan.className = 'text-gray-300 shrink-0 select-none';
+      tsSpan.textContent = ts;
+      const msgSpan = document.createElement('span');
+      msgSpan.className = 'flex-1';
+      msgSpan.textContent = msg;
+      line.appendChild(tsSpan);
+      line.appendChild(msgSpan);
+    }
+
+    panel.appendChild(line);
+    panel.scrollTop = panel.scrollHeight;
+
+    // Badge na nav
+    if (document.getElementById('page-logs').classList.contains('hidden')) {
+      logCount++;
+      const badge = document.getElementById('log-badge');
+      badge.classList.remove('hidden');
+      badge.textContent = logCount > 99 ? '99+' : logCount;
+    }
+  }
+
+  function clearLogs() {
+    document.getElementById('log-panel').innerHTML =
+      '<div class="text-gray-400">Aguardando atividade...</div>';
+    logCount = 0;
+    document.getElementById('log-badge').classList.add('hidden');
+  }
+
+  // ── Log filtering ──────────────────────────────────────────────────────────
+  function filterLogs() {
+    const level  = document.getElementById('log-filter-level').value;
+    const search = document.getElementById('log-search').value.toLowerCase();
+    const panel  = document.getElementById('log-panel');
+    for (const line of panel.children) {
+      let showLevel = true;
+      let showSearch = true;
+      if (level !== 'all') {
+        showLevel = line.className.includes('log-' + level) ||
+                    (level === 'error' && line.className.includes('log-red'));
+      }
+      if (search) {
+        showSearch = line.textContent.toLowerCase().includes(search);
+      }
+      line.style.display = (showLevel && showSearch) ? '' : 'none';
+    }
+  }
+
+  function updateLogSiteFilter() {
+    const sel = document.getElementById('log-filter-site');
+    sel.innerHTML = '<option value="all">Todos os sites</option>';
+    sites.forEach(s => {
+      sel.innerHTML += `<option value="${s.port}">${esc(s.name)}</option>`;
+    });
+  }
+
+  // ── Analytics ──────────────────────────────────────────────────────────────
+  async function loadAnalytics(id) {
+    const s = sites.find(s => s._id === id);
+    if (!s) return;
+    const periodEl = document.getElementById('analytics-period-' + id);
+    const hours = periodEl ? parseInt(periodEl.value) : 24;
+    const container = document.getElementById('analytics-content-' + id);
+    if (!container) return;
+
+    try {
+      const raw = await pywebview.api.get_analytics(id, hours);
+      const data = JSON.parse(raw);
+      if (!data.ok) { container.innerHTML = '<p class="text-xs text-gray-400">Sem dados</p>'; return; }
+
+      const maxN = Math.max(1, ...data.hourly.map(h => h.n));
+      const bars = data.hourly.map(h => {
+        const pct = Math.round((h.n / maxN) * 100);
+        return `<div class="flex flex-col items-center gap-1 flex-1 min-w-0">
+          <div class="w-full bg-gray-100 rounded-sm overflow-hidden" style="height:48px">
+            <div class="bg-nox-400 rounded-sm w-full transition-all" style="height:${pct}%;margin-top:${100-pct}%"></div>
+          </div>
+          <span class="text-[9px] text-gray-400">${h.h}</span>
+        </div>`;
+      }).join('');
+
+      const topPaths = (data.paths || []).slice(0,5).map(p =>
+        `<div class="flex justify-between text-xs"><span class="text-gray-600 truncate mr-2">${esc(p.path)}</span><span class="text-gray-400 shrink-0">${p.n}</span></div>`
+      ).join('');
+
+      const topIps = (data.ips || []).slice(0,5).map(p =>
+        `<div class="flex justify-between text-xs"><span class="text-gray-600 font-mono">${esc(p.ip)}</span><span class="text-gray-400">${p.n}</span></div>`
+      ).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-3 gap-4 mb-5">
+          <div class="text-center p-3 bg-gray-50 rounded-lg">
+            <p class="text-2xl font-bold text-gray-800">${data.total.toLocaleString()}</p>
+            <p class="text-xs text-gray-400 mt-1">Total requisicoes</p>
+          </div>
+          <div class="text-center p-3 bg-gray-50 rounded-lg">
+            <p class="text-2xl font-bold text-nox-600">${data.avg_ms}ms</p>
+            <p class="text-xs text-gray-400 mt-1">Latencia media</p>
+          </div>
+          <div class="text-center p-3 bg-gray-50 rounded-lg">
+            <p class="text-2xl font-bold text-green-600">${(data.statuses || []).find(s=>s.status===200)?.n || 0}</p>
+            <p class="text-xs text-gray-400 mt-1">200 OK</p>
+          </div>
+        </div>
+        <div class="mb-5">
+          <p class="text-xs font-medium text-gray-500 mb-2">Requisicoes por hora</p>
+          <div class="flex gap-px items-end h-16">${bars}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-xs font-medium text-gray-500 mb-2">Top Paginas</p>
+            <div class="space-y-1.5">${topPaths || '<span class="text-xs text-gray-300">Sem dados</span>'}</div>
+          </div>
+          <div>
+            <p class="text-xs font-medium text-gray-500 mb-2">Top IPs</p>
+            <div class="space-y-1.5">${topIps || '<span class="text-xs text-gray-300">Sem dados</span>'}</div>
+          </div>
+        </div>
+      `;
+    } catch(e) {
+      container.innerHTML = '<p class="text-xs text-red-400">Erro ao carregar analytics</p>';
+    }
+  }
+
+  // ── Templates ──────────────────────────────────────────────────────────────
+  let selectedTemplate = null;
+
+  async function openTemplateModal() {
+    selectedTemplate = null;
+    document.getElementById('tpl-name').value = '';
+    pywebview.api.get_free_port().then(r => { document.getElementById('tpl-port').value = JSON.parse(r).port; });
+    document.getElementById('modal-template').classList.remove('hidden');
+
+    try {
+      const raw = JSON.parse(await pywebview.api.get_templates());
+      if (raw.ok && raw.templates) {
+        const grid = document.getElementById('tpl-grid');
+        grid.innerHTML = raw.templates.map(t => `
+          <button onclick="selectTemplate('${t.id}', this)"
+            class="tpl-btn flex flex-col items-center gap-2 p-4 rounded-xl border border-gray-200 hover:border-nox-300 hover:bg-nox-50 transition-all text-center"
+            data-tpl="${t.id}">
+            <i data-lucide="${t.icon}" class="w-6 h-6 text-gray-500"></i>
+            <span class="text-xs font-semibold text-gray-700">${esc(t.name)}</span>
+            <span class="text-[10px] text-gray-400 leading-tight">${esc(t.description)}</span>
+          </button>
+        `).join('');
+        lucide.createIcons();
+      }
+    } catch(e) {}
+    setTimeout(() => document.getElementById('tpl-name').focus(), 100);
+  }
+
+  function selectTemplate(id, el) {
+    selectedTemplate = id;
+    document.querySelectorAll('.tpl-btn').forEach(b => {
+      b.classList.remove('border-nox-500', 'bg-nox-50', 'ring-2', 'ring-nox-200');
+      b.classList.add('border-gray-200');
+    });
+    el.classList.remove('border-gray-200');
+    el.classList.add('border-nox-500', 'bg-nox-50', 'ring-2', 'ring-nox-200');
+  }
+
+  async function tplAutoPort() {
+    const r = JSON.parse(await pywebview.api.get_free_port());
+    document.getElementById('tpl-port').value = r.port;
+  }
+
+  async function createTemplate() {
+    const name = document.getElementById('tpl-name').value.trim();
+    const port = parseInt(document.getElementById('tpl-port').value);
+    if (!name) { showToast('Informe o nome do projeto.', 'error'); return; }
+    if (!selectedTemplate) { showToast('Selecione um template.', 'error'); return; }
+    if (!port || port < 1 || port > 65535) { showToast('Porta invalida.', 'error'); return; }
+
+    document.getElementById('btn-create-tpl').disabled = true;
+    document.getElementById('btn-create-tpl').textContent = 'Criando...';
+    showToast('Criando projeto "' + name + '"...', 'info');
+    navigate('logs');
+
+    const res = JSON.parse(await pywebview.api.create_from_template(selectedTemplate, name, port));
+    if (!res.ok) {
+      showToast('Erro: ' + res.error, 'error');
+    }
+    document.getElementById('btn-create-tpl').disabled = false;
+    document.getElementById('btn-create-tpl').textContent = 'Criar Projeto';
+  }
+
+  // ── Utilitários ────────────────────────────────────────────────────────────
+  function siteUrl(s) {
+    const proto = s.https ? 'https' : 'http';
+    const ip = document.getElementById('ip-public').querySelector('span').textContent || 'localhost';
+    return `${proto}://${ip}:${s.port}`;
+  }
+
+  function esc(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.add('hidden');
+  }
+
+  function setStatus(msg) {
+    document.getElementById('statusbar').textContent = msg;
+    setTimeout(() => document.getElementById('statusbar').textContent = 'Pronto.', 5000);
+  }
+
+  function updateRunCount() {
+    const n = sites.filter(s => s._running).length;
+    const el = document.getElementById('run-count');
+    if (n > 0) {
+      el.textContent = `● ${n} servidor(es) ativo(s)`;
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  }
+
+  function showToast(msg, type = 'success') {
+    const icons = { success: 'check-circle', error: 'x-circle', info: 'info', warning: 'alert-triangle' };
+    const colors = { success: 'text-green-400', error: 'text-red-400', info: 'text-blue-400', warning: 'text-yellow-400' };
+    document.getElementById('toast-msg').textContent  = msg;
+    document.getElementById('toast-icon').setAttribute('data-lucide', icons[type] || 'info');
+    document.getElementById('toast-icon').className = `w-4 h-4 ${colors[type] || 'text-green-400'} shrink-0`;
+    lucide.createIcons();
+    const t = document.getElementById('toast');
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3500);
+    setStatus(msg);
+  }
+
+  // ── Keyboard shortcuts ─────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'n') { e.preventDefault(); openAddSiteModal(); }
+    if (e.ctrlKey && e.key === 'l') { e.preventDefault(); navigate('logs'); }
+    if (e.ctrlKey && e.key === 't') { e.preventDefault(); openTemplateModal(); }
+    if (e.ctrlKey && e.key === 'q') pywebview?.api?.stop_all?.();
+    if (e.key === 'F5' && selectedId !== null) {
+      e.preventDefault();
+      const s = sites.find(s => s._id === selectedId);
+      if (s._running) stopSite(selectedId); else startSite(selectedId);
+    }
+    if (e.key === 'F12' && selectedId !== null) {
+      e.preventDefault(); runDiag(selectedId);
+    }
+    if (e.key === 'Delete' && selectedId !== null &&
+        !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) {
+      deleteSite(selectedId);
+    }
+    if (e.key === 'Escape') {
+      ['modal-site','modal-github','modal-qr','modal-template', 'modal-update'].forEach(closeModal);
+    }
+  });
+
+  // Fechar modais clicando fora
+  ['modal-site','modal-github','modal-qr','modal-template', 'modal-update'].forEach(id => {
+    document.getElementById(id).addEventListener('click', function(e) {
+      if (e.target === this) closeModal(id);
+    });
+  });
+
+  // ── Dark mode toggle ──────────────────────────────────────────────────────
+  function toggleDarkMode() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('noxhost_dark', isDark);
+    updateDarkIcon(isDark);
+  }
+  function updateDarkIcon(dark) {
+    const icon = document.getElementById('icon-dark-mode');
+    if (icon) icon.setAttribute('data-lucide', dark ? 'sun' : 'moon');
+    lucide.createIcons();
+  }
+
+  function initDarkMode() {
+    const saved = localStorage.getItem('noxhost_dark');
+    if (saved === 'true') {
+      document.documentElement.classList.add('dark');
+      updateDarkIcon(true);
+    }
+  }
+
+  // ── Security: Blocked IPs ──────────────────────────────────────────────────
+  async function refreshBlockedIps() {
+    try {
+      const raw = JSON.parse(await pywebview.api.get_blocked_ips());
+      const list = document.getElementById('blocked-ips-list');
+      if (!raw.ok || !raw.ips.length) {
+        list.innerHTML = '<p class="text-xs text-gray-300">Nenhum IP bloqueado.</p>';
+        return;
+      }
+      list.innerHTML = raw.ips.map(ip => `
+        <div class="flex items-center justify-between px-3 py-2 bg-red-50 rounded-lg">
+          <span class="text-xs font-mono text-red-700">${esc(ip)}</span>
+          <button onclick="unblockIp('${esc(ip)}')"
+            class="text-xs text-red-500 hover:text-red-700 font-medium">Desbloquear</button>
+        </div>
+      `).join('');
+    } catch(e) {}
+  }
+
+  async function unblockIp(ip) {
+    await pywebview.api.unblock_ip(ip);
+    showToast('IP desbloqueado: ' + ip, 'info');
+    refreshBlockedIps();
+  }
+
+  async function manualBlockIp() {
+    const ip = document.getElementById('manual-block-ip').value.trim();
+    if (!ip) { showToast('Informe um IP.', 'error'); return; }
+    await pywebview.api.block_ip(ip);
+    document.getElementById('manual-block-ip').value = '';
+    showToast('IP bloqueado: ' + ip, 'warning');
+    refreshBlockedIps();
+  }
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+*.spec
+
+# NoxHost
+*.log
+*.old
+abrir porta/
+abrir_porta/
+
+# Node
+node_modules/
+package-lock.json
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+.gemini/
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
