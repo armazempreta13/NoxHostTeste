@@ -778,8 +778,9 @@
     navigate('servers');
     initDarkMode();
     updateLogSiteFilter();
-    // Auto-update check (silencioso)
-    try { pywebview.api.check_update(); } catch(e) {}
+    // Auto-update check (silencioso) — checa a cada 60s
+    setTimeout(() => { try { pywebview.api.check_update(); } catch(e) {} }, 2000);
+    setInterval(() => { try { if (!currentUpdateInfo) pywebview.api.check_update(); } catch(e) {} }, 60000);
   });
 
   // Fallback se pywebview demorar
